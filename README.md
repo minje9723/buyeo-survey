@@ -50,10 +50,10 @@ https://minje9723.github.io/buyeo-survey/?v=solo&code=A02
 
 ## 3. 설문 페이지에 웹 앱 주소 넣기
 
-`index.html`에서 아래 한 줄을 찾아 따옴표 안을 2-4에서 복사한 URL로 바꿉니다.
+`index.html`의 아래 줄 따옴표 안에 2-4에서 복사한 웹 앱 URL이 들어 있어야 합니다. 지금 배포한 주소는 이미 들어 있으니, '새 배포'로 URL이 바뀌었을 때만 이 줄을 고치십시오.
 
 ```js
-var ENDPOINT = 'https://script.google.com/macros/s/PASTE_DEPLOYMENT_ID/exec';
+var ENDPOINT = 'https://script.google.com/macros/s/……/exec';
 ```
 
 그리고 흐름도 이미지 두 장과 로고를 `index.html`과 같은 곳에 아래 이름으로 넣습니다.
