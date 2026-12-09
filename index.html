@@ -116,9 +116,6 @@
   .center { min-height: 60vh; display: flex; align-items: center; justify-content: center; text-align: center; }
   .thanks p { font-size: 17px; margin: 0 0 14px; }
 
-  .code-label { display: block; font-weight: 700; font-size: 17px; margin-bottom: 8px; }
-  .code-input { text-transform: uppercase; letter-spacing: .1em; }
-
   /* 흐름도 확대 */
   .zoom {
     position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88);
@@ -186,9 +183,7 @@
   var app = document.getElementById('app');
   var progressEl = document.getElementById('progress');
   var footEl = document.getElementById('foot');
-  var params = new URLSearchParams(location.search);
-  var v = 'solo';   // 단독 평가판만 운영합니다. 주소의 v 값은 보지 않습니다.
-  var CODE_RE = /^[A-Z][0-9]{2}$/;
+  var v = 'solo';   // 단독 평가판만 운영합니다. 주소에 붙은 v · code 값은 보지 않습니다.
 
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
@@ -205,52 +200,21 @@
   var VER = SURVEY.versions[v];
   document.title = VER.title;
 
-  /* ===== 저장소 (localStorage, 판·코드별) ===== */
-  function storeKey(code) { return 'buyeo-survey:' + v + ':' + code; }
-  function loadSaved(code) {
-    try { var s = localStorage.getItem(storeKey(code)); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+  /* ===== 저장소 (localStorage, 이 기기 브라우저에만) ===== */
+  var STORE_KEY = 'buyeo-survey:' + v;
+  function loadSaved() {
+    try { var s = localStorage.getItem(STORE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; }
   }
   function save() {
-    try { localStorage.setItem(storeKey(state.code), JSON.stringify(state.a)); } catch (e) { /* 저장 불가 시 무시 */ }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state.a)); } catch (e) { /* 저장 불가 시 무시 */ }
   }
   function clearSaved() {
-    try { localStorage.removeItem(storeKey(state.code)); } catch (e) { /* 무시 */ }
+    try { localStorage.removeItem(STORE_KEY); } catch (e) { /* 무시 */ }
   }
 
-  var state = { code: '', a: {} };
-
-  /* ===== 코드 입력 화면 ===== */
-  function renderCodeEntry(prefill) {
-    app.innerHTML = '';
-    var input = el('input', {
-      type: 'text', id: 'code', class: 'code-input', maxlength: '3', autocomplete: 'off',
-      autocapitalize: 'characters', spellcheck: 'false', inputmode: 'text', value: prefill || ''
-    });
-    var err = el('p', { class: 'notice', role: 'alert' });
-    var form = el('form', { novalidate: true, onsubmit: function (e) {
-      e.preventDefault();
-      var c = input.value.trim().toUpperCase();
-      if (!CODE_RE.test(c)) { err.textContent = '응답 코드는 영문 1자와 숫자 2자입니다. (예: A01)'; input.focus(); return; }
-      var p = new URLSearchParams(location.search); p.set('code', c);
-      try { history.replaceState(null, '', location.pathname + '?' + p.toString()); } catch (x) { /* 무시 */ }
-      start(c);
-    } }, [
-      el('label', { class: 'code-label', for: 'code', text: '응답 코드' }),
-      input, err,
-      el('button', { class: 'btn', type: 'submit', text: '시작' })
-    ]);
-    app.appendChild(el('h1', { text: VER.title }));
-    app.appendChild(el('div', { class: 'card' }, [form]));
-    footEl.hidden = false;
-  }
+  var state = { a: {} };
 
   /* ===== 설문 ===== */
-  function start(code) {
-    state.code = code;
-    state.a = loadSaved(code) || {};
-    renderSurvey();
-  }
-
   var groups = {};   // id -> { card, buttons, onChange }
   var requiredIds = ['R1', 'R2', 'R3', 'R4', 'Q01', 'Q02', 'Q03', 'Q04', 'Q05', 'Q06', 'Q07', 'Q08', 'Q09', 'Q10'];
 
@@ -437,7 +401,7 @@
   function payload() {
     var a = state.a;
     function s(k) { return typeof a[k] === 'string' ? a[k].trim() : ''; }
-    var p = { version: v, code: state.code };
+    var p = { version: v };
     p.R1 = a.R1 || ''; p.R1_etc = a.R1 === '기타' ? s('R1_etc') : '';
     p.R2 = a.R2 || ''; p.R3 = a.R3 || ''; p.R4 = a.R4 || '';
     SURVEY.items.forEach(function (it) {
@@ -473,17 +437,7 @@
       .then(function (data) {
         sending = false;
         if (data && data.ok) { clearSaved(); renderThanks(); return; }
-        var err = data && data.error;
-        if (err === 'duplicate') {
-          notice.textContent = '이 응답 코드로는 이미 제출되었습니다.';
-          btn.hidden = true;
-        } else if (err === 'invalid_code') {
-          notice.textContent = '등록되지 않은 응답 코드입니다. 받으신 코드를 확인해 주십시오.';
-          btn.disabled = false;
-          btn.textContent = '제출';
-        } else {
-          throw new Error(err || 'unknown');
-        }
+        throw new Error((data && data.error) || 'unknown');
       })
       .catch(function () {
         sending = false;
@@ -502,8 +456,8 @@
   }
 
   /* ===== 시작 (모든 변수가 준비된 뒤) ===== */
-  var urlCode = (params.get('code') || '').trim().toUpperCase();
-  if (CODE_RE.test(urlCode)) start(urlCode); else renderCodeEntry(urlCode);
+  state.a = loadSaved() || {};
+  renderSurvey();
 })();
 </script>
 </body>
