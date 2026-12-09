@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<title>설문</title>
+<style>
+  :root {
+    --navy: #134163;
+    --sky: #ADD4E3;
+    --gray: #7F7F7F;
+    --red: #C00000;
+    --text: #1d2730;
+    --line: #d5dce2;
+    --bg: #f3f5f7;
+    --card: #ffffff;
+    --header-h: 52px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+
+  /* 진행 막대 */
+  .progress {
+    position: sticky; top: 0; z-index: 10;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    padding: 10px 16px;
+    padding-top: calc(10px + env(safe-area-inset-top));
+  }
+  .progress-inner { max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  .track { flex: 1; height: 8px; background: #e3e8ec; border-radius: 4px; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: var(--navy); transition: width .2s ease; }
+  .count { font-size: 15px; color: var(--gray); font-variant-numeric: tabular-nums; min-width: 3.6em; text-align: right; }
+
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 24px; }
+  h1 { color: var(--navy); font-size: 22px; line-height: 1.4; margin: 4px 0 20px; }
+  h2 {
+    color: var(--navy); font-size: 18px; line-height: 1.4;
+    margin: 28px 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--navy);
+  }
+  p { margin: 0 0 12px; }
+  .guide { color: var(--gray); margin: 28px 0 12px; padding-top: 16px; border-top: 2px solid var(--navy); }
+
+  .flow { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: zoom-in; overflow: hidden; }
+  .flow img { display: block; width: 100%; height: auto; }
+
+  .section-head {
+    background: var(--sky); color: var(--navy); font-weight: 700; font-size: 17px;
+    border-radius: 8px; padding: 10px 14px; margin: 28px 0 12px;
+  }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+    padding: 16px; margin: 0 0 14px;
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  .card.missing { border: 2px solid var(--red); padding: 15px; }
+  .q { font-size: 17px; font-weight: 700; line-height: 1.5; margin: 0 0 12px; }
+
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; min-height: 48px; padding: 10px 14px;
+    text-align: left; background: #fff; border: 1px solid #b9c4cd; border-radius: 8px;
+    box-shadow: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .opt:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+  .opt[aria-checked="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .opt .box {
+    flex: none; width: 20px; height: 20px; border: 2px solid #9aa8b3; border-radius: 4px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .opt[aria-checked="true"] .box { border-color: #fff; }
+  .opt[aria-checked="true"] .box::after {
+    content: ""; width: 10px; height: 5px; border: solid #fff; border-width: 0 0 2px 2px;
+    transform: translateY(-1px) rotate(-45deg);
+  }
+
+  .field { display: block; margin-top: 12px; }
+  .field span { display: block; color: var(--gray); font-size: 15px; margin-bottom: 4px; }
+  input[type="text"], textarea {
+    display: block; width: 100%; font-size: 16px; line-height: 1.5;
+    padding: 10px 12px; border: 1px solid #b9c4cd; border-radius: 8px; background: #fff;
+  }
+  textarea { resize: vertical; min-height: 68px; }
+  input[type="text"]:focus, textarea:focus { outline: 2px solid var(--navy); outline-offset: 0; border-color: var(--navy); }
+  .etc { margin-top: 8px; }
+
+  .btn {
+    display: block; width: 100%; min-height: 52px; margin-top: 20px;
+    border: 0; border-radius: 8px; box-shadow: none;
+    background: var(--navy); color: #fff; font-weight: 700; font-size: 17px; cursor: pointer;
+  }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .btn:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+  .notice { margin: 12px 0 0; min-height: 1.5em; color: var(--red); }
+
+  .foot { max-width: 640px; margin: 0 auto; padding: 12px 16px calc(24px + env(safe-area-inset-bottom)); display: flex; justify-content: flex-end; }
+  .foot img { height: 32px; width: auto; }
+
+  .center { min-height: 60vh; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .thanks p { font-size: 17px; margin: 0 0 14px; }
+
+  .code-label { display: block; font-weight: 700; font-size: 17px; margin-bottom: 8px; }
+  .code-input { text-transform: uppercase; letter-spacing: .1em; }
+
+  /* 흐름도 확대 */
+  .zoom {
+    position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.88);
+    overflow: auto; -webkit-overflow-scrolling: touch;
+  }
+  .zoom img { display: block; width: 200%; max-width: none; height: auto; margin: 0 auto; background: #fff; }
+  @media (min-width: 768px) { .zoom img { width: 100%; max-width: 1400px; margin: 40px auto; } }
+  .zoom-close {
+    position: fixed; top: calc(10px + env(safe-area-inset-top)); right: 10px; z-index: 51;
+    width: 44px; height: 44px; border: 0; border-radius: 8px; background: rgba(255,255,255,.92);
+    font-size: 26px; line-height: 44px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress" hidden>
+  <div class="progress-inner">
+    <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="track"><div class="fill" id="fill"></div></div>
+    <div class="count" id="count" aria-hidden="true">0 / 10</div>
+  </div>
+</div>
+<main id="app"></main>
+<footer class="foot" id="foot" hidden><img src="logo.png" alt="" onerror="this.hidden=true"></footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===== 설정: Apps Script 웹 앱 주소(…/exec)를 넣으십시오 ===== */
+  var ENDPOINT = 'https://script.google.com/macros/s/PASTE_DEPLOYMENT_ID/exec';
+
+  /* ===== SURVEY 데이터 (문구 수정 금지) ===== */
+  var SURVEY = {
+   "intro": "현상 복원은 유물을 처음 만들어졌을 때의 모습으로 되돌리는 원형 복원과 달리, 오랜 시간을 거친 지금의 모습을 그대로 재현하는 복원입니다. 형상뿐 아니라 금 도금층의 색과 광택, 금층이 박리 · 박락된 구리층의 위치와 모양까지 원본의 현재 상태로 옮기는 것을 목표로 합니다.",
+   "introHeading": "정밀 현상 복원 기술 소개",
+   "flowHeading": "이번에 평가하실 시편에 적용된 기술",
+   "flowAlt": "3D 스캔, 3D 프린팅, 표면 금속화, 금 전기도금 · 광쇠질, 레이저 선택 제거의 다섯 단계와 단계별 사진",
+   "itemsGuide": "해당하는 곳을 고르고, 이유를 묻는 문항에는 짧게 적어 주십시오.",
+   "commentHeading": "의견",
+   "comment": "시편의 재현 수준, 보완할 점, 금동 문화유산 현상 복원에 3D 디지털 기술을 쓰는 것에 대한 의견을 자유롭게 적어 주십시오.",
+   "thanks": ["바쁘신 업무 중에도 귀한 시간을 내어 설문에 참여해 주셔서 진심으로 감사드립니다.", "보내 주신 의견은 금동 문화유산 현상 복원 연구에 소중히 반영하겠습니다."],
+   "respondent": [
+    {"id": "R1", "label": "담당 분야", "options": ["보존과학 · 보존처리", "전시 · 교육", "소장품 관리", "기타"], "etc": "기타"},
+    {"id": "R2", "label": "관련 경력", "options": ["5년 미만", "5~10년", "10년 이상"]},
+    {"id": "R3", "label": "금동 문화유산 조사 · 관리 경험", "options": ["있음", "없음"]},
+    {"id": "R4", "compare": {"label": "비교 방식", "options": ["원본 실물과 비교", "원본 사진과 비교"]}, "solo": {"label": "능사 금동광배편 원본 실견 경험", "options": ["있음", "없음"]}}
+   ],
+   "versions": {
+    "compare": {"title": "능사 금동광배편 현상 복원 재현도 설문", "flow": "survey_process_flow.png", "scale": ["전혀 비슷하지 않다", "비슷하지 않다", "보통이다", "비슷하다", "매우 비슷하다"]},
+    "solo": {"title": "능사 금동광배편 현상 복원 재현도 설문(시편 단독 평가)", "flow": "survey_process_flow_solo.png", "scale": ["전혀 그렇지 않다", "그렇지 않다", "보통이다", "그렇다", "매우 그렇다"]}
+   },
+   "items": [
+    {"id": "Q01", "type": "scale", "compare": "시편의 전체 형태와 띠 · 덩굴무늬 부조 · 파단면의 윤곽은 원본과 얼마나 비슷합니까?", "solo": "시편의 형태와 세부 조형(띠 · 덩굴무늬 부조 · 파단면)은 실제 금동 광배편처럼 보입니까?"},
+    {"id": "Q02", "type": "scale", "compare": "시편 금색의 색상과 밝기는 원본과 얼마나 비슷합니까?", "solo": "시편 금색의 색상과 밝기는 오랜 시간을 거친 실제 금동 문화유산의 금 도금층과 비슷합니까?"},
+    {"id": "Q03", "type": "scale", "compare": "시편 표면의 금속 광택(반짝임의 정도와 반사 느낌)은 원본과 얼마나 비슷합니까?", "solo": "시편 표면의 금속 광택(반짝임의 정도와 반사 느낌)은 실제 금동 문화유산의 금 도금층과 비슷합니까?"},
+    {"id": "Q04", "type": "single", "compare": "시편에서 새로 만든 것처럼 보이거나 인위적으로 느껴지는 부분이 있습니까?", "solo": "시편에서 새로 만든 것처럼 보이거나 인위적으로 느껴지는 부분이 있습니까?", "options": ["없다", "있다"], "reason": "있다면 그 부위와 이유", "reasonWhen": "있다"},
+    {"id": "Q05", "type": "scale", "compare": "시편에서 구리층이 드러난 띠 부위의 위치, 모양, 색은 원본의 박락 부위와 얼마나 비슷합니까?", "solo": "금층이 박리 · 박락되어 구리층이 드러난 띠 부위의 모양, 색, 범위는 실제 금동 문화유산의 박락 양상과 비슷합니까?"},
+    {"id": "Q06", "type": "multi", "compare": "시편의 박락 재현부(금층을 제거하여 구리층을 드러낸 부위)는 원본의 박락부와 비교하여 어느 점이 다르게 보입니까?(모두 선택)", "solo": "시편의 박락 재현부(금층을 제거하여 구리층을 드러낸 부위)는 실제 금동 문화유산의 박락과 비교하여 어느 점이 다르게 보입니까?(모두 선택)", "options": ["금층과 구리층의 경계(선명도 · 모양)", "드러난 구리층의 색", "노출부의 질감 · 단차", "범위 · 크기", "다른 점이 없다"], "exclusive": "다른 점이 없다", "reason": "다르게 보인 점과 그 정도"},
+    {"id": "Q07", "type": "single", "compare": "시편은 원본의 어느 모습을 재현한 것으로 보입니까?", "solo": "시편은 금동 문화유산의 어느 모습을 재현한 것으로 보입니까?", "options": ["현재 상태(오랜 시간이 지난 지금의 모습)", "처음 만들어졌을 때의 모습", "어느 쪽도 아니다"], "reason": "그렇게 판단한 근거"},
+    {"id": "Q08", "type": "scale", "compare": "시편은 원본의 현재 모습을 전체적으로 얼마나 재현하였습니까?", "solo": "시편을 손으로 들어 보았을 때 무게감과 손에 닿는 감촉(표면의 차가움 · 매끄러움 · 요철)은 실제 금동 문화유산과 비슷하게 느껴집니까?"},
+    {"id": "Q09", "type": "single", "compare": "원본과 가장 다르게 느껴지는 요소는 무엇입니까?(하나만 선택)", "solo": "실제 금동 문화유산과 가장 다르게 느껴지는 요소는 무엇입니까?(하나만 선택)", "options": ["형상", "색조", "금속 광택", "박락 · 손상 표현", "표면의 결(붓질 · 연마 자국 등)", "기타"], "etc": "기타", "reason": "그렇게 느낀 이유"},
+    {"id": "Q10", "type": "multi", "compare": "이 시편은 어떤 용도로 쓰기에 알맞다고 생각합니까?(모두 선택)", "solo": "이 시편은 어떤 용도로 쓰기에 알맞다고 생각합니까?(모두 선택)", "options": ["전시 대체품", "교육 · 체험 자료", "보존처리 · 복원의 참고 모형", "연구용 시편", "문화상품 · 공예", "알맞은 용도 없음"], "exclusive": "알맞은 용도 없음", "reason": "그 용도로 쓰기 위해 보완할 점"}
+   ]
+  };
+
+  var app = document.getElementById('app');
+  var progressEl = document.getElementById('progress');
+  var footEl = document.getElementById('foot');
+  var params = new URLSearchParams(location.search);
+  var v = params.get('v');
+  var CODE_RE = /^[A-Z][0-9]{2}$/;
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === 'text') n.textContent = attrs[k];
+      else if (k === 'class') n.className = attrs[k];
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) n.setAttribute(k, attrs[k] === true ? '' : attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+
+  if (v !== 'compare' && v !== 'solo') {
+    app.appendChild(el('div', { class: 'center' }, [el('p', { text: '설문 주소를 확인해 주십시오' })]));
+    return;
+  }
+
+  var VER = SURVEY.versions[v];
+  document.title = VER.title;
+
+  /* ===== 저장소 (localStorage, 판·코드별) ===== */
+  function storeKey(code) { return 'buyeo-survey:' + v + ':' + code; }
+  function loadSaved(code) {
+    try { var s = localStorage.getItem(storeKey(code)); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+  }
+  function save() {
+    try { localStorage.setItem(storeKey(state.code), JSON.stringify(state.a)); } catch (e) { /* 저장 불가 시 무시 */ }
+  }
+  function clearSaved() {
+    try { localStorage.removeItem(storeKey(state.code)); } catch (e) { /* 무시 */ }
+  }
+
+  var state = { code: '', a: {} };
+
+  /* ===== 코드 입력 화면 ===== */
+  function renderCodeEntry(prefill) {
+    app.innerHTML = '';
+    var input = el('input', {
+      type: 'text', id: 'code', class: 'code-input', maxlength: '3', autocomplete: 'off',
+      autocapitalize: 'characters', spellcheck: 'false', inputmode: 'text', value: prefill || ''
+    });
+    var err = el('p', { class: 'notice', role: 'alert' });
+    var form = el('form', { novalidate: true, onsubmit: function (e) {
+      e.preventDefault();
+      var c = input.value.trim().toUpperCase();
+      if (!CODE_RE.test(c)) { err.textContent = '응답 코드는 영문 1자와 숫자 2자입니다. (예: A01)'; input.focus(); return; }
+      var p = new URLSearchParams(location.search); p.set('code', c);
+      try { history.replaceState(null, '', location.pathname + '?' + p.toString()); } catch (x) { /* 무시 */ }
+      start(c);
+    } }, [
+      el('label', { class: 'code-label', for: 'code', text: '응답 코드' }),
+      input, err,
+      el('button', { class: 'btn', type: 'submit', text: '시작' })
+    ]);
+    app.appendChild(el('h1', { text: VER.title }));
+    app.appendChild(el('div', { class: 'card' }, [form]));
+    footEl.hidden = false;
+  }
+
+  /* ===== 설문 ===== */
+  function start(code) {
+    state.code = code;
+    state.a = loadSaved(code) || {};
+    renderSurvey();
+  }
+
+  var groups = {};   // id -> { card, buttons, onChange }
+  var requiredIds = ['R1', 'R2', 'R3', 'R4', 'Q01', 'Q02', 'Q03', 'Q04', 'Q05', 'Q06', 'Q07', 'Q08', 'Q09', 'Q10'];
+
+  function isAnswered(id) {
+    var x = state.a[id];
+    return Array.isArray(x) ? x.length > 0 : (x !== undefined && x !== null && x !== '');
+  }
+
+  function updateProgress() {
+    var n = 0;
+    SURVEY.items.forEach(function (it) { if (isAnswered(it.id)) n++; });
+    document.getElementById('fill').style.width = (n * 10) + '%';
+    document.getElementById('track').setAttribute('aria-valuenow', String(n));
+    document.getElementById('count').textContent = n + ' / 10';
+  }
+
+  function optionGroup(id, options, multi, values) {
+    // values: 저장값 배열(척도는 1~5)
+    var wrap = el('div', { class: 'opts', role: multi ? 'group' : 'radiogroup', 'aria-labelledby': 'q-' + id });
+    var buttons = options.map(function (label, i) {
+      var b = el('button', {
+        type: 'button', class: 'opt', role: multi ? 'checkbox' : 'radio', 'aria-checked': 'false',
+        'data-value': String(values[i])
+      }, [multi ? el('span', { class: 'box', 'aria-hidden': 'true' }) : null, el('span', { text: label })]);
+      wrap.appendChild(b);
+      return b;
+    });
+    return { wrap: wrap, buttons: buttons };
+  }
+
+  function syncButtons(id) {
+    var g = groups[id], cur = state.a[id];
+    g.buttons.forEach(function (b, i) {
+      var val = g.values[i];
+      var on = Array.isArray(cur) ? cur.indexOf(val) !== -1 : cur === val;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    if (g.onChange) g.onChange();
+  }
+
+  function makeCard(opts) {
+    // opts: id, title, options, values, multi, exclusive, etc, etcKey, reason, reasonKey, reasonWhen
+    var id = opts.id;
+    var card = el('section', { class: 'card', id: 'card-' + id });
+    card.appendChild(el('h3', { class: 'q', id: 'q-' + id, text: opts.title }));
+    var og = optionGroup(id, opts.options, opts.multi, opts.values);
+    card.appendChild(og.wrap);
+
+    var etcBox = null, reasonBox = null;
+    if (opts.etc) {
+      var etcInput = el('input', { type: 'text', 'aria-label': opts.etc, maxlength: '200' });
+      etcInput.value = state.a[opts.etcKey] || '';
+      etcInput.addEventListener('input', function () { state.a[opts.etcKey] = etcInput.value; save(); });
+      etcBox = el('div', { class: 'etc' }, [etcInput]);
+      card.appendChild(etcBox);
+    }
+    if (opts.reason) {
+      var ta = el('textarea', { rows: '2', maxlength: '2000' });
+      ta.value = state.a[opts.reasonKey] || '';
+      ta.addEventListener('input', function () { state.a[opts.reasonKey] = ta.value; save(); });
+      reasonBox = el('label', { class: 'field' }, [el('span', { text: opts.reason }), ta]);
+      card.appendChild(reasonBox);
+    }
+
+    groups[id] = {
+      card: card, buttons: og.buttons, values: opts.values,
+      onChange: function () {
+        var cur = state.a[id];
+        if (etcBox) etcBox.hidden = cur !== opts.etc;
+        if (reasonBox && opts.reasonWhen) reasonBox.hidden = cur !== opts.reasonWhen;
+      }
+    };
+
+    og.buttons.forEach(function (b, i) {
+      b.addEventListener('click', function () {
+        var val = opts.values[i];
+        if (opts.multi) {
+          var arr = Array.isArray(state.a[id]) ? state.a[id].slice() : [];
+          var at = arr.indexOf(val);
+          if (at !== -1) arr.splice(at, 1);
+          else if (val === opts.exclusive) arr = [val];
+          else { arr = arr.filter(function (x) { return x !== opts.exclusive; }); arr.push(val); }
+          // 선택지 순서대로 정렬
+          arr.sort(function (x, y) { return opts.values.indexOf(x) - opts.values.indexOf(y); });
+          state.a[id] = arr;
+        } else {
+          state.a[id] = val;
+        }
+        if (isAnswered(id)) card.classList.remove('missing');
+        syncButtons(id);
+        save();
+        updateProgress();
+        if (!opts.multi && opts.etc && val === opts.etc && etcBox) etcBox.querySelector('input').focus();
+      });
+    });
+    syncButtons(id);
+    return card;
+  }
+
+  function renderSurvey() {
+    app.innerHTML = '';
+    groups = {};
+    progressEl.hidden = false;
+    footEl.hidden = false;
+    requestAnimationFrame(function () {
+      document.documentElement.style.setProperty('--header-h', progressEl.offsetHeight + 'px');
+    });
+
+    app.appendChild(el('h1', { text: VER.title }));
+
+    app.appendChild(el('h2', { text: SURVEY.introHeading }));
+    app.appendChild(el('p', { text: SURVEY.intro }));
+
+    app.appendChild(el('h2', { text: SURVEY.flowHeading }));
+    var flowImg = el('img', { src: VER.flow, alt: SURVEY.flowAlt, decoding: 'async' });
+    var flowBtn = el('button', { type: 'button', class: 'flow', 'aria-haspopup': 'dialog', onclick: openZoom }, [flowImg]);
+    app.appendChild(flowBtn);
+
+    /* 응답자 정보 */
+    app.appendChild(el('div', { class: 'section-head', text: '응답자 정보' }));
+    SURVEY.respondent.forEach(function (r) {
+      var def = r[v] || r;
+      app.appendChild(makeCard({
+        id: r.id, title: def.label, options: def.options, values: def.options, multi: false,
+        etc: r.etc, etcKey: r.id + '_etc'
+      }));
+    });
+
+    /* 평가 문항 */
+    app.appendChild(el('p', { class: 'guide', text: SURVEY.itemsGuide }));
+    SURVEY.items.forEach(function (it, idx) {
+      var isScale = it.type === 'scale';
+      var options = isScale ? VER.scale : it.options;
+      var values = isScale ? [1, 2, 3, 4, 5] : it.options;
+      app.appendChild(makeCard({
+        id: it.id, title: (idx + 1) + '. ' + it[v], options: options, values: values,
+        multi: it.type === 'multi', exclusive: it.exclusive,
+        etc: it.etc, etcKey: it.id + '_etc',
+        reason: it.reason, reasonKey: it.id + '_reason', reasonWhen: it.reasonWhen
+      }));
+    });
+
+    /* 의견 */
+    app.appendChild(el('h2', { text: SURVEY.commentHeading }));
+    var cm = el('textarea', { rows: '5', maxlength: '5000', 'aria-label': SURVEY.commentHeading });
+    cm.value = state.a.comment || '';
+    cm.addEventListener('input', function () { state.a.comment = cm.value; save(); });
+    app.appendChild(el('label', { class: 'field' }, [el('span', { text: SURVEY.comment }), cm]));
+
+    /* 제출 */
+    var btn = el('button', { type: 'button', class: 'btn', id: 'submit', text: '제출' });
+    var notice = el('p', { class: 'notice', id: 'notice', role: 'status', 'aria-live': 'polite' });
+    btn.addEventListener('click', function () { submit(btn, notice); });
+    app.appendChild(btn);
+    app.appendChild(notice);
+
+    updateProgress();
+  }
+
+  /* ===== 흐름도 확대 ===== */
+  function openZoom() {
+    var prevFocus = document.activeElement;
+    var overlay = el('div', { class: 'zoom', role: 'dialog', 'aria-modal': 'true', 'aria-label': SURVEY.flowHeading });
+    var img = el('img', { src: VER.flow, alt: SURVEY.flowAlt });
+    var close = el('button', { type: 'button', class: 'zoom-close', 'aria-label': '닫기', text: '×' });
+    function done() {
+      document.removeEventListener('keydown', onKey);
+      overlay.remove();
+      document.body.style.overflow = '';
+      if (prevFocus) prevFocus.focus();
+    }
+    function onKey(e) { if (e.key === 'Escape') done(); }
+    close.addEventListener('click', done);
+    img.addEventListener('click', done);
+    overlay.appendChild(img);
+    overlay.appendChild(close);
+    document.body.appendChild(overlay);
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey);
+    close.focus();
+  }
+
+  /* ===== 제출 ===== */
+  function payload() {
+    var a = state.a;
+    function s(k) { return typeof a[k] === 'string' ? a[k].trim() : ''; }
+    var p = { version: v, code: state.code };
+    p.R1 = a.R1 || ''; p.R1_etc = a.R1 === '기타' ? s('R1_etc') : '';
+    p.R2 = a.R2 || ''; p.R3 = a.R3 || ''; p.R4 = a.R4 || '';
+    SURVEY.items.forEach(function (it) {
+      p[it.id] = it.type === 'multi' ? (a[it.id] || []) : (a[it.id] === undefined ? '' : a[it.id]);
+      if (it.etc) p[it.id + '_etc'] = a[it.id] === it.etc ? s(it.id + '_etc') : '';
+      if (it.reason) p[it.id + '_reason'] = (!it.reasonWhen || a[it.id] === it.reasonWhen) ? s(it.id + '_reason') : '';
+    });
+    p.comment = s('comment');
+    return p;
+  }
+
+  var sending = false;
+  function submit(btn, notice) {
+    if (sending) return;
+    var missing = requiredIds.filter(function (id) { return !isAnswered(id); });
+    Object.keys(groups).forEach(function (id) { groups[id].card.classList.toggle('missing', missing.indexOf(id) !== -1); });
+    if (missing.length) {
+      notice.textContent = '답하지 않은 문항이 있습니다.';
+      var first = groups[missing[0]];
+      first.card.scrollIntoView({ block: 'start' });
+      try { first.buttons[0].focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
+      return;
+    }
+
+    sending = true;
+    btn.disabled = true;
+    btn.textContent = '보내는 중…';
+    notice.textContent = '';
+
+    // Content-Type 헤더 없이 문자열 본문 → text/plain (CORS 사전 요청 없음)
+    fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(payload()), redirect: 'follow', credentials: 'omit' })
+      .then(function (res) { if (!res.ok) throw new Error('http ' + res.status); return res.json(); })
+      .then(function (data) {
+        sending = false;
+        if (data && data.ok) { clearSaved(); renderThanks(); return; }
+        var err = data && data.error;
+        if (err === 'duplicate') {
+          notice.textContent = '이 응답 코드로는 이미 제출되었습니다.';
+          btn.hidden = true;
+        } else if (err === 'invalid_code') {
+          notice.textContent = '등록되지 않은 응답 코드입니다. 받으신 코드를 확인해 주십시오.';
+          btn.disabled = false;
+          btn.textContent = '제출';
+        } else {
+          throw new Error(err || 'unknown');
+        }
+      })
+      .catch(function () {
+        sending = false;
+        notice.textContent = '보내지 못했습니다. 연결을 확인한 뒤 다시 보내 주십시오.';
+        btn.disabled = false;
+        btn.textContent = '다시 보내기';
+      });
+  }
+
+  function renderThanks() {
+    progressEl.hidden = true;
+    app.innerHTML = '';
+    app.appendChild(el('div', { class: 'center thanks' }, [el('div', null, SURVEY.thanks.map(function (t) { return el('p', { text: t }); }))]));
+    footEl.hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  /* ===== 시작 (모든 변수가 준비된 뒤) ===== */
+  var urlCode = (params.get('code') || '').trim().toUpperCase();
+  if (CODE_RE.test(urlCode)) start(urlCode); else renderCodeEntry(urlCode);
+})();
+</script>
+</body>
+</html>
