@@ -1,4 +1,4 @@
-# 능사 금동광배편 현상 복원 재현도 설문
+# 능사 금동광배편 현상 복원 재현도 설문(시편 단독 평가)
 
 휴대전화로 응답하는 한 쪽짜리 설문 페이지와, 응답을 Google 시트에 저장하는 Apps Script입니다.
 
@@ -6,19 +6,17 @@
 |---|---|
 | `index.html` | 설문 페이지 (HTML · CSS · 순수 JavaScript, 외부 라이브러리 · 분석 도구 · 쿠키 없음) |
 | `Code.gs` | Google Apps Script 웹 앱. 응답 코드를 확인하고 시트에 한 행씩 저장 |
-| `survey_process_flow.png` | 비교 평가판(`?v=compare`) 흐름도 이미지 |
-| `survey_process_flow_solo.png` | 단독 평가판(`?v=solo`) 흐름도 이미지 — 지금은 비교 평가판과 같은 그림 |
+| `survey_process_flow_solo.png` | 흐름도 이미지 |
 | `logo.png` | 맨 아래 오른쪽 로고(높이 32 px로 표시) |
 
 설문 주소 형식
 
 ```
-https://minje9723.github.io/buyeo-survey/?v=compare&code=A01
-https://minje9723.github.io/buyeo-survey/?v=solo&code=A02
+https://minje9723.github.io/buyeo-survey/?code=A01
 ```
 
-- `v`는 `compare`(원본과 비교) 또는 `solo`(시편 단독 평가). 없거나 틀리면 '설문 주소를 확인해 주십시오'만 보입니다.
 - `code`가 없으면 첫 화면에서 응답 코드(영문 1자 + 숫자 2자, 대소문자 무관)를 입력받습니다.
+- 설문은 단독 평가판 하나뿐입니다. 예전 형식 링크(`?v=solo&code=A01`, `?v=compare&code=A01`)로 열어도 모두 단독 평가판이 열립니다.
 
 ---
 
@@ -56,24 +54,21 @@ https://minje9723.github.io/buyeo-survey/?v=solo&code=A02
 var ENDPOINT = 'https://script.google.com/macros/s/……/exec';
 ```
 
-흐름도 이미지 두 장과 로고는 `index.html`과 같은 곳에 아래 이름으로 들어 있습니다. 그림을 바꿀 때는 같은 이름으로 덮어 올리십시오.
+흐름도 이미지와 로고는 `index.html`과 같은 곳에 아래 이름으로 들어 있습니다. 그림을 바꿀 때는 같은 이름으로 덮어 올리십시오.
 
-- `survey_process_flow.png` (비교 평가판)
-- `survey_process_flow_solo.png` (단독 평가판)
+- `survey_process_flow_solo.png` (흐름도)
 - `logo.png`
 
 ## 4. GitHub Pages 배포
 
-1. 고친 `index.html`과 이미지 세 장을 이 저장소(`minje9723/buyeo-survey`)의 `main` 브랜치에 올립니다.
+1. 고친 `index.html`과 이미지 두 장을 이 저장소(`minje9723/buyeo-survey`)의 `main` 브랜치에 올립니다.
    - 웹에서 할 때: 저장소 첫 화면 → **Add file → Upload files** → 파일 끌어다 놓기 → **Commit changes**
    - `index.html` 수정만 할 때: 파일을 열고 연필(✏️) 단추 → 고치기 → **Commit changes**
 2. 저장소의 **Settings → Pages**로 갑니다.
    - Source: **Deploy from a branch**
    - Branch: **main**, 폴더: **/ (root)** → **Save**
 3. 1~2분 뒤 같은 화면 위쪽에 주소가 나옵니다: `https://minje9723.github.io/buyeo-survey/`
-4. 아래 주소를 열어 각 판이 보이는지 확인합니다.
-   - `https://minje9723.github.io/buyeo-survey/?v=compare`
-   - `https://minje9723.github.io/buyeo-survey/?v=solo`
+4. 그 주소를 열어 설문 제목과 응답 코드 입력 칸이 보이는지 확인합니다.
 
 > GitHub Pages 페이지는 주소를 아는 사람은 누구나 열 수 있습니다(검색 노출은 `noindex`로 막아 두었습니다). 응답은 페이지가 아니라 본인 Google 시트에만 쌓이며, 등록된 코드로 한 번씩만 제출됩니다.
 
@@ -81,36 +76,37 @@ var ENDPOINT = 'https://script.google.com/macros/s/……/exec';
 
 ### 링크
 
-응답자마다 판(`v`)과 코드(`code`)를 정해 주소를 만듭니다. 시트에 표로 만들어 두면 편합니다.
+응답자마다 코드(`code`)를 정해 주소를 만듭니다. 시트에 표로 만들어 두면 편합니다.
 
-| 응답자 | 판 | 코드 | 링크 |
-|---|---|---|---|
-| 1 | compare | A01 | `https://minje9723.github.io/buyeo-survey/?v=compare&code=A01` |
-| 2 | solo | A02 | `https://minje9723.github.io/buyeo-survey/?v=solo&code=A02` |
+| 응답자 | 코드 | 링크 |
+|---|---|---|
+| 1 | A01 | `https://minje9723.github.io/buyeo-survey/?code=A01` |
+| 2 | A02 | `https://minje9723.github.io/buyeo-survey/?code=A02` |
 
-시트에서 한 번에 만들려면(예: B열=판, C열=코드):
+시트에서 한 번에 만들려면(예: B열=코드):
 
 ```
-="https://minje9723.github.io/buyeo-survey/?v="&B2&"&code="&C2
+="https://minje9723.github.io/buyeo-survey/?code="&B2
 ```
 
-코드를 링크에 넣지 않고 현장에서 알려 줄 때는 `?v=compare` 또는 `?v=solo`까지만 씁니다. 그러면 첫 화면에서 코드를 입력받습니다.
+코드를 링크에 넣지 않고 현장에서 알려 줄 때는 `https://minje9723.github.io/buyeo-survey/`만 씁니다. 그러면 첫 화면에서 코드를 입력받습니다.
 
 ### QR 코드
 
 - **Chrome(PC)**: 링크를 주소창에 연 뒤 주소창 오른쪽의 **공유 아이콘 → QR 코드 만들기 → 다운로드**. PNG로 저장됩니다.
 - **Chrome(휴대전화)**: 링크를 열고 **⋮ → 공유 → QR 코드**.
-- 인쇄물에 넣을 때는 QR 아래에 판과 코드(예: `compare · A01`)를 작게 적어 두면 나중에 확인하기 쉽습니다.
-- 응답자 한 명당 코드 하나입니다. 같은 QR을 여러 사람에게 주면 두 번째부터는 '이미 제출되었습니다'가 나옵니다. 여러 사람이 같은 QR을 쓸 때는 코드 없이 `?v=…`만 넣고 코드는 따로 나눠 주십시오.
+- 인쇄물에 넣을 때는 QR 아래에 코드(예: `A01`)를 작게 적어 두면 나중에 확인하기 쉽습니다.
+- 응답자 한 명당 코드 하나입니다. 같은 QR을 여러 사람에게 주면 두 번째부터는 '이미 제출되었습니다'가 나옵니다. 여러 사람이 같은 QR을 쓸 때는 코드 없이 기본 주소만 넣고 코드는 따로 나눠 주십시오.
 
-## 6. 검수 (두 판 모두)
+## 6. 검수
 
-실제 배포 전에, 시험용 코드 두 개로 아래를 해 봅니다. (예: `codes`에 `Z01`, `Z02`를 잠시 추가)
+실제 배포 전에, 시험용 코드 하나로 아래를 해 봅니다. (예: `codes`에 `Z01`을 잠시 추가)
 
 1. PC Chrome에서 링크를 열고 **F12 → 기기 툴바(Ctrl+Shift+M)** → 크기를 **375 × 812**로 맞춥니다. 실제 휴대전화로도 한 번 열어 봅니다.
-2. `?v=compare&code=Z01`로 열어 확인합니다.
+2. `?code=Z01`로 열어 확인합니다.
    - 위쪽에 진행 막대와 `0 / 10`이 고정되어 있는지
    - 제목 → 기술 소개 → 흐름도(누르면 확대, × 또는 그림을 누르면 닫힘) → 응답자 정보 → 1~10번 → 의견 → 제출 순서인지
+   - R4 문구가 '능사 금동광배편 원본 실견 경험'인지, 척도가 '전혀 그렇지 않다'~'매우 그렇다'인지
    - 아무것도 고르지 않고 **제출** → 담당 분야 칸으로 이동하고 빠진 칸들의 테두리가 빨갛게 되는지
    - R1 '기타', 4번 '있다', 9번 '기타'를 고르면 입력 칸이 펼쳐지는지
    - 6번 '다른 점이 없다', 10번 '알맞은 용도 없음'을 고르면 다른 선택이 풀리고, 반대로 다른 것을 고르면 그것이 풀리는지
@@ -118,19 +114,19 @@ var ENDPOINT = 'https://script.google.com/macros/s/……/exec';
    - 모두 답하고 **제출** → '보내는 중…' → 감사 화면(두 문장과 로고)이 나오는지
 3. Google 시트 `responses`에 **정확히 한 행**이 늘었는지 확인합니다.
    - `submitted_at`이 한국 시간 `yyyy-MM-dd HH:mm:ss` 형식인지
-   - `version`=`compare`, `code`=`Z01`
+   - `version`=`solo`, `code`=`Z01`
    - 척도 문항(Q01, Q02, Q03, Q05, Q08)이 1~5 숫자인지(맨 위 '전혀…'=1, 맨 아래 '매우…'=5)
    - Q06, Q10이 고른 순서대로 ` | `로 이어져 있는지
    - `codes` 시트의 `Z01` B열에 시각이 적혔는지
 4. 같은 링크로 다시 제출해 '이 응답 코드로는 이미 제출되었습니다.'가 나오고 행이 늘지 않는지 확인합니다.
-5. `?v=solo&code=Z02`로 1~4를 반복합니다(R4 문구가 '능사 금동광배편 원본 실견 경험'인지, 척도가 '그렇다' 계열인지 확인).
-6. `?v=solo&code=Q99`처럼 목록에 없는 코드로 제출하면 '등록되지 않은 응답 코드입니다…'가 나오는지 확인합니다.
-7. 검수가 끝나면 `responses`의 시험 행과 `codes`의 `Z01`, `Z02` 행을 지웁니다.
+5. `?code=Q99`처럼 목록에 없는 코드로 제출하면 '등록되지 않은 응답 코드입니다…'가 나오는지 확인합니다.
+6. 검수가 끝나면 `responses`의 시험 행과 `codes`의 `Z01` 행을 지웁니다.
 
 ## 운영 메모
 
 - **코드를 다시 쓰게 하려면**: `codes` 시트에서 그 코드의 B열(사용 시각)을 지웁니다.
 - **응답 전송에 실패하면**: 단추가 '다시 보내기'로 바뀝니다. 입력 내용은 기기에 저장되어 있으니 그대로 다시 누르면 됩니다.
-- **입력 중 저장**: 응답 내용은 그 기기 브라우저(localStorage)에 판·코드별로 저장되고, 제출에 성공하면 지워집니다. 서버로는 제출 때 한 번만 보냅니다.
+- **입력 중 저장**: 응답 내용은 그 기기 브라우저(localStorage)에 코드별로 저장되고, 제출에 성공하면 지워집니다. 서버로는 제출 때 한 번만 보냅니다.
 - **받지 않는 것**: IP, 기기 정보, 이름은 페이지도 서버도 받거나 저장하지 않습니다.
+- **`version` 열**: 늘 `solo`가 적힙니다. `Code.gs`는 예전 비교 평가판 이름(`compare`)도 받도록 되어 있지만, 페이지가 보내지 않으니 그대로 두어도 됩니다. 고치려면 고친 뒤 2단계 끝의 방법으로 다시 배포해야 합니다.
 - 동시에 여러 명이 제출해도 `LockService`로 한 번에 한 건씩 처리하므로 행이 섞이거나 같은 코드가 두 번 들어가지 않습니다.
