@@ -6,9 +6,9 @@
 |---|---|
 | `index.html` | 설문 페이지 (HTML · CSS · 순수 JavaScript, 외부 라이브러리 · 분석 도구 · 쿠키 없음) |
 | `Code.gs` | Google Apps Script 웹 앱. 응답 코드를 확인하고 시트에 한 행씩 저장 |
-| `survey_process_flow.png` | 비교 평가판(`?v=compare`) 흐름도 이미지 — **직접 넣어야 함** |
-| `survey_process_flow_solo.png` | 단독 평가판(`?v=solo`) 흐름도 이미지 — **직접 넣어야 함** |
-| `logo.png` | 맨 아래 오른쪽 로고(높이 32 px로 표시) — **직접 넣어야 함**, 없으면 보이지 않음 |
+| `survey_process_flow.png` | 비교 평가판(`?v=compare`) 흐름도 이미지 |
+| `survey_process_flow_solo.png` | 단독 평가판(`?v=solo`) 흐름도 이미지 — 지금은 비교 평가판과 같은 그림 |
+| `logo.png` | 맨 아래 오른쪽 로고(높이 32 px로 표시) |
 
 설문 주소 형식
 
@@ -56,7 +56,7 @@ https://minje9723.github.io/buyeo-survey/?v=solo&code=A02
 var ENDPOINT = 'https://script.google.com/macros/s/……/exec';
 ```
 
-그리고 흐름도 이미지 두 장과 로고를 `index.html`과 같은 곳에 아래 이름으로 넣습니다.
+흐름도 이미지 두 장과 로고는 `index.html`과 같은 곳에 아래 이름으로 들어 있습니다. 그림을 바꿀 때는 같은 이름으로 덮어 올리십시오.
 
 - `survey_process_flow.png` (비교 평가판)
 - `survey_process_flow_solo.png` (단독 평가판)
